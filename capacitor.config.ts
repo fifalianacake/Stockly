@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.binome.stockly',
+  appId: 'com.fifatojo.stockly',
   appName: 'Stockly',
   webDir: 'dist'
 };
