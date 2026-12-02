@@ -33,8 +33,9 @@ import '@ionic/vue/css/palettes/dark.system.css';
 
 /* Theme variables */
 import './theme/variables.css';
+import { createPinia } from 'pinia';
 
-const app = createApp(App).use(IonicVue).use(router);
+const app = createApp(App).use(IonicVue).use(router).use(createPinia());
 
 router.isReady().then(() => {
   app.mount('#app');
