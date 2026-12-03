@@ -27,6 +27,8 @@ export interface Inventaire {
   date: Date;
   statut: 'brouillon' | 'valide';
   note?: string;
+  /** Comptages en cours (brouillon) puis figés à la validation : { [idProd]: qte }. */
+  lignes?: Record<Id, number>;
 }
 export interface StockLigne {
   id: Id;

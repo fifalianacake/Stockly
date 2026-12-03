@@ -44,8 +44,19 @@ service cloud.firestore {
         );
 
       // Données du foyer (produits, mouvements, …) : membres uniquement.
+      // Inventaires : modifiables seulement tant qu'ils sont en brouillon (lecture seule une fois validés).
+      match /inventaires/{invId} {
+        allow read, create: if isMember(foyerId);
+        allow update, delete: if isMember(foyerId) && resource.data.statut == 'brouillon';
+      }
+
+      // Lignes de stock compté : écrites à la validation, jamais modifiées ensuite.
+      match /stocks/{ligneId} {
+        allow read, create: if isMember(foyerId);
+      }
+
       match /{collection}/{docId} {
-        allow read, write: if isMember(foyerId);
+        allow read, write: if isMember(foyerId) && !(collection in ['inventaires', 'stocks']);
       }
     }
   }

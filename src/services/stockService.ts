@@ -1,8 +1,6 @@
 import type { Id, Inventaire, Mouvement, Produit, StockLigne } from '@/models/types';
 import { formatQte } from '@/utils/format';
 
-
-
 export interface DernierInventaire {
   date: Date;
   qte: number;
@@ -48,7 +46,6 @@ export function computeStock(
 export function computeAlertes(produits: Produit[], stock: Map<Id, number>): Produit[] {
   return produits.filter((p) => p.actif && p.seuilMin > 0 && (stock.get(p.id) ?? 0) < p.seuilMin);
 }
-
 
 export function dateDebutChargement(
   produits: Pick<Produit, 'id'>[],
