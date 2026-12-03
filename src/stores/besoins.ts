@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 
+import { useBudgetStore } from './budget';
 import { useCategoriesStore } from './categories';
 import { useCollection } from './collectionStore';
 import { useMouvementsStore } from './mouvements';
@@ -24,11 +25,7 @@ export const useBesoinsStore = defineStore('besoins', () => {
     return base.items.value.filter((l) => l.semaine === semaine);
   }
 
-  /**
-   * Calcule (sans enregistrer) la liste de courses de `semaine` (par défaut : la semaine prochaine).
-   * Charge les sorties des 4 semaines complètes avant la semaine en cours, plus une trace antérieure
-   * pour les produits récents dans la fenêtre (pour savoir s'ils ont vraiment moins de 4 semaines).
-   */
+ 
   async function preparer(semaine = weekKey(addWeeks(new Date(), 1))): Promise<BesoinLigne[]> {
     if (!mouvements.stockPret) throw new MouvementError('Stock en cours de chargement, réessayez dans un instant.');
     const finFenetre = addWeeks(weekStart(semaine), -1); // début de la semaine en cours
@@ -39,7 +36,6 @@ export const useBesoinsStore = defineStore('besoins', () => {
       new Date(finFenetre.getTime() - 1),
     );
 
-    // Produits sans consoHebdo dont l'historique semble commencer dans la fenêtre : vérifier s'il y a plus ancien.
     const premier = new Map<string, Date>();
     for (const m of fenetre) {
       const d = premier.get(m.idProd);
@@ -59,15 +55,13 @@ export const useBesoinsStore = defineStore('besoins', () => {
     );
   }
 
-  /** Remplace la liste de la semaine. Lève ListeExistanteError si une liste existe et ecraser ≠ true. */
   function enregistrer(semaine: string, lignes: BesoinLigne[], options: { ecraser?: boolean } = {}) {
-    return besoinRepo.enregistrer(semaine, lignes, options);
+    const { plafond, reprisDe } = useBudgetStore().plafond(semaine);
+    const plafondRepris = reprisDe && plafond !== null ? plafond : undefined;
+    return besoinRepo.enregistrer(semaine, lignes, { ...options, plafondRepris });
   }
 
-  /**
-   * Coche une ligne comme achetée et crée l'entrée de stock correspondante (un seul batch).
-   * Mêmes validations qu'un mouvement saisi à la main. proposerMajPu → « mettre à jour le PU ? ».
-   */
+ 
   async function marquerAchete(
     ligne: BesoinLigne,
     qteReelle: number,

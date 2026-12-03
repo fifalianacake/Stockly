@@ -5,7 +5,6 @@ type MvtConso = Pick<Mouvement, 'idProd' | 'date' | 'sortie'>;
 
 const arrondi3 = (n: number): number => Math.round(n * 1000) / 1000;
 
-
 export function consoMoyenne(mouvements: MvtConso[], idProd: Id, semaine: string, nbSemaines = 4): number {
   const fin = weekStart(semaine); // exclue
   const debut = addWeeks(fin, -nbSemaines);
@@ -35,7 +34,6 @@ export function arrondirBesoin(qte: number, unite: Produit['unite']): number {
 export const idBesoin = (semaine: string, idProd: Id): string => `${semaine}_${idProd}`;
 
 const collator = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
-
 
 export function genererBesoins(
   produits: Produit[],

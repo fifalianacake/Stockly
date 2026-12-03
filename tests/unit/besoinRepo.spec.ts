@@ -57,7 +57,15 @@ describe('enregistrer', () => {
       'delete besoins/2026-W50_sel',
       'set besoins/2026-W50_riz',
       'set besoins/2026-W50_huile',
+      'set budgets/2026-W50',
     ]);
+    expect(ops[3][2]).toEqual({ semaine: '2026-W50', prevu: 4000 });
+  });
+
+  test('photo du prévu + plafond repris figé dans budgets/{semaine}', async () => {
+    list.mockResolvedValue([]);
+    await besoinRepo.enregistrer('2026-W50', [ligne('riz', { montant: 2500 })], { plafondRepris: 80000 });
+    expect(ops.at(-1)).toEqual(['set', 'budgets/2026-W50', { semaine: '2026-W50', prevu: 2500, plafond: 80000 }]);
   });
 
   test('aucune liste existante : pas de confirmation', async () => {

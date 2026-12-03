@@ -54,8 +54,10 @@ export interface BesoinLigne {
 }
 export interface Budget {
   semaine: string;
-  plafond: number;
-  prevu: number;
+  /** Absent tant que l'utilisateur n'a rien fixé (et qu'aucun plafond n'a été repris). */
+  plafond?: number;
+  /** Photo de Σ montant des besoins, prise à chaque sauvegarde de la liste. */
+  prevu?: number;
   note?: string;
 }
 export interface Foyer {

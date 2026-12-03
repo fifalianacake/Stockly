@@ -12,7 +12,6 @@ import { db } from '@/firebase';
 import type { UserDoc } from '@/models/types';
 import { codeValide, genererCode, normaliserCode } from '@/utils/code';
 
-
 export const userRef = (uid: string): DocumentReference => doc(db, 'users', uid);
 export const foyerRef = (foyerId: string): DocumentReference => doc(db, 'foyers', foyerId);
 const codeRef = (code: string) => doc(db, 'codes', code);
@@ -40,7 +39,6 @@ export async function creerFoyer(uid: string, nom: string): Promise<string> {
   }
   throw new FoyerError("Impossible de générer un code d'invitation, réessayez.");
 }
-
 
 export async function rejoindreFoyer(uid: string, saisie: string): Promise<string> {
   const code = normaliserCode(saisie);
