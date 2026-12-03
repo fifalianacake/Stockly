@@ -64,6 +64,10 @@ export async function supprimerProduit(idProd: string): Promise<ResultatSuppress
   return 'supprime';
 }
 
+export async function archiverProduit(idProd: string): Promise<void> {
+  await produitRepo.update(idProd, { actif: false });
+}
+
 export async function restaurerProduit(idProd: string): Promise<void> {
   await produitRepo.update(idProd, { actif: true });
 }

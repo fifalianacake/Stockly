@@ -13,6 +13,11 @@ export const mouvementRepo = {
     return base.list(where('idProd', '==', idProd), orderBy('date', 'desc'));
   },
 
+  /** Historique complet d'un produit, en direct (index idProd ASC, date DESC). */
+  watchByProduit(idProd: string, cb: (items: Mouvement[]) => void, onError?: (e: Error) => void): Unsubscribe {
+    return base.watch(cb, onError, where('idProd', '==', idProd), orderBy('date', 'desc'));
+  },
+
   listBetween(from: Date, to: Date): Promise<Mouvement[]> {
     return base.list(where('date', '>=', from), where('date', '<=', to), orderBy('date'));
   },

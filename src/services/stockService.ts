@@ -59,6 +59,11 @@ export function dateDebutChargement(
   return min;
 }
 
+/** `historique` du plus récent au plus ancien ; null si aucun achat avec un prix. */
+export function dernierPrixAchat(historique: Pick<Mouvement, 'entree' | 'prix'>[]): number | null {
+  return historique.find((m) => m.entree > 0 && m.prix > 0)?.prix ?? null;
+}
+
 export class MouvementError extends Error {}
 
 export type NouveauMouvement = Omit<Mouvement, 'id'>;

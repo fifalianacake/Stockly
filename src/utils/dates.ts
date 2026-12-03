@@ -45,3 +45,9 @@ export function weekStart(key: string): Date {
   const lundiS1 = startOfWeek(new Date(annee, 0, 4)); // le 4 janvier est toujours en semaine 1
   return addWeeks(lundiS1, semaine - 1);
 }
+
+/** Heure locale sans fuseau, format attendu par ion-datetime : '2026-12-03T14:05:00'. */
+export function isoLocal(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}

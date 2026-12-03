@@ -11,7 +11,7 @@
           <ion-icon :icon="alertCircleOutline" aria-hidden="true" />
           <span>Impossible de charger les catégories.</span>
         </p>
-        <ion-spinner v-else-if="!categories.loaded" name="crescent" aria-label="Chargement" />
+        <liste-squelette v-else-if="!categories.loaded" />
         <empty-state
           v-else-if="!categories.items.length"
           :icon="folderOpenOutline"
@@ -50,13 +50,13 @@ import {
   IonLabel,
   IonList,
   IonPage,
-  IonSpinner,
 } from '@ionic/vue';
 import { addOutline, alertCircleOutline, folderOpenOutline } from 'ionicons/icons';
 import { computed } from 'vue';
 
 import AppHeader from '@/components/AppHeader.vue';
 import EmptyState from '@/components/EmptyState.vue';
+import ListeSquelette from '@/components/ListeSquelette.vue';
 import { useConfirm } from '@/composables/useConfirm';
 import { messageCategorie, useSaisieCategorie } from '@/composables/useSaisieCategorie';
 import { useToast } from '@/composables/useToast';

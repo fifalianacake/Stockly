@@ -9,7 +9,7 @@
           <ion-icon :icon="alertCircleOutline" aria-hidden="true" />
           <span>Impossible de charger les produits.</span>
         </p>
-        <ion-spinner v-else-if="!produits.loaded || !categories.loaded" name="crescent" aria-label="Chargement" />
+        <liste-squelette v-else-if="!produits.loaded || !categories.loaded" />
         <empty-state
           v-else-if="!produits.actifs.length"
           :icon="pricetagsOutline"
@@ -71,17 +71,18 @@ import {
   IonSearchbar,
   IonSegment,
   IonSegmentButton,
-  IonSpinner,
 } from '@ionic/vue';
 import { addOutline, alertCircleOutline, pricetagsOutline, searchOutline } from 'ionicons/icons';
 import { computed, ref } from 'vue';
 
 import AppHeader from '@/components/AppHeader.vue';
 import EmptyState from '@/components/EmptyState.vue';
+import ListeSquelette from '@/components/ListeSquelette.vue';
 import ProduitForm from '@/components/ProduitForm.vue';
 import { useCategoriesStore } from '@/stores/categories';
 import { useProduitsStore } from '@/stores/produits';
 import { formatAr } from '@/utils/format';
+import { normaliser } from '@/utils/texte';
 
 const produits = useProduitsStore();
 const categories = useCategoriesStore();
@@ -90,14 +91,6 @@ const recherche = ref('');
 /** Identifiant de catégorie ; '' = toutes. */
 const filtre = ref('');
 const formOuvert = ref(false);
-
-/** Ignore la casse et les accents : « epi » trouve « Épices ». */
-const normaliser = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .trim();
 
 const visibles = computed(() => {
   const texte = normaliser(recherche.value ?? '');
