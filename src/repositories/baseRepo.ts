@@ -5,6 +5,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
   onSnapshot,
   query,
   setDoc,
@@ -57,6 +58,8 @@ function toFirestore(data: object): DocumentData {
 
 export interface Repo<T extends { id: string }> {
   list(...constraints: QueryConstraint[]): Promise<T[]>;
+  /** true si au moins un document correspond (requête limit 1). */
+  exists(...constraints: QueryConstraint[]): Promise<boolean>;
   get(id: string): Promise<T | null>;
   add(data: Omit<T, 'id'>): Promise<string>;
   set(id: string, data: Omit<T, 'id'>): Promise<void>;
@@ -70,6 +73,11 @@ export function createRepo<T extends { id: string }>(name: string): Repo<T> {
     async list(...constraints) {
       const snap = await getDocs(query(col(name), ...constraints));
       return snap.docs.map((d) => fromFirestore<T>(d));
+    },
+
+    async exists(...constraints) {
+      const snap = await getDocs(query(col(name), ...constraints, limit(1)));
+      return !snap.empty;
     },
 
     async get(id) {

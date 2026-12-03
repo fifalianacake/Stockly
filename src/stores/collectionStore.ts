@@ -4,12 +4,12 @@ import { computed, ref, shallowRef } from 'vue';
 
 import type { Repo } from '@/repositories/baseRepo';
 
-/**
- * Fabrique un store Pinia branché en direct sur une collection Firestore.
- * start() s'abonne une seule fois (après la connexion), stop() se désabonne (déconnexion).
- */
-// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types -- type Pinia inféré
-export function defineCollectionStore<T extends { id: string }>(storeId: string, repo: Repo<T>) {
+
+export function defineCollectionStore<T extends { id: string }>(
+  storeId: string,
+  repo: Repo<T>,
+  options: { sort?: (a: T, b: T) => number } = {},
+) {
   return defineStore(storeId, () => {
     const items = shallowRef<T[]>([]);
     const loading = ref(false);
@@ -28,7 +28,7 @@ export function defineCollectionStore<T extends { id: string }>(storeId: string,
       error.value = null;
       unsub = repo.watch(
         (list) => {
-          items.value = list;
+          items.value = options.sort ? [...list].sort(options.sort) : list;
           loading.value = false;
         },
         (e) => {

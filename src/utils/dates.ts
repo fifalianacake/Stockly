@@ -1,8 +1,3 @@
-/**
- * Semaines ISO 8601 (lundi → dimanche), en heure locale.
- * Les calculs passent par setDate() et non par des millisecondes,
- * pour ne pas être décalés d'une heure lors des changements d'heure.
- */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
