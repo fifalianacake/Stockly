@@ -1,4 +1,3 @@
-
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Lundi 00:00:00.000 (heure locale) de la semaine de d. */

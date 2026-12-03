@@ -31,3 +31,8 @@ export async function supprimerProduit(idProd: string): Promise<ResultatSuppress
 export async function restaurerProduit(idProd: string): Promise<void> {
   await produitRepo.update(idProd, { actif: true });
 }
+
+/** Réponse « oui » à « mettre à jour le PU ? » après une entrée à un autre prix. */
+export async function mettreAJourPu(idProd: string, pu: number): Promise<void> {
+  await produitRepo.update(idProd, { pu });
+}

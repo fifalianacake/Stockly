@@ -13,6 +13,8 @@ export interface CollectionOptions<T> {
 export function useCollection<T extends { id: string }>(repo: Repo<T>, options: CollectionOptions<T> = {}) {
   const items = shallowRef<T[]>([]);
   const loading = ref(false);
+  /** true dès le premier instantané reçu (même vide). */
+  const loaded = ref(false);
   const error = ref<Error | null>(null);
   let unsub: Unsubscribe | null = null;
 
@@ -30,6 +32,7 @@ export function useCollection<T extends { id: string }>(repo: Repo<T>, options: 
       (list) => {
         items.value = options.sort ? [...list].sort(options.sort) : list;
         loading.value = false;
+        loaded.value = true;
       },
       (e) => {
         error.value = e;
@@ -43,10 +46,11 @@ export function useCollection<T extends { id: string }>(repo: Repo<T>, options: 
     unsub = null;
     items.value = [];
     loading.value = false;
+    loaded.value = false;
     error.value = null;
   }
 
-  return { items, byId, loading, error, start, stop, repo };
+  return { items, byId, loading, loaded, error, start, stop, repo };
 }
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types -- type Pinia inféré
