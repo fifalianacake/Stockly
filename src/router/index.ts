@@ -3,10 +3,22 @@ import type { RouteRecordRaw } from 'vue-router';
 
 import TabsPage from '../views/TabsPage.vue';
 
+import { redirection } from './guard';
+
+import { useAuthStore } from '@/stores/auth';
+
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
     redirect: '/tabs/tab1',
+  },
+  {
+    path: '/login',
+    component: () => import('@/views/LoginPage.vue'),
+  },
+  {
+    path: '/foyer',
+    component: () => import('@/views/FoyerPage.vue'),
   },
   {
     path: '/tabs/',
@@ -27,10 +39,12 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'tab3',
         component: () => import('@/views/Inventaire.vue'),
-      },{
+      },
+      {
         path: 'tab4',
         component: () => import('@/views/Besoins.vue'),
-      },{
+      },
+      {
         path: 'tab5',
         component: () => import('@/views/Budget.vue'),
       },
@@ -41,6 +55,12 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
+});
+
+router.beforeEach(async (to) => {
+  const auth = useAuthStore();
+  await auth.waitReady();
+  return redirection(to.path, auth) ?? true;
 });
 
 export default router;

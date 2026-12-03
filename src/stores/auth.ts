@@ -8,7 +8,7 @@ import {
 } from 'firebase/auth';
 import { onSnapshot, Timestamp, type Unsubscribe } from 'firebase/firestore';
 import { defineStore } from 'pinia';
-import { computed, ref, shallowRef } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 
 import { startSync, stopSync } from './sync';
 
@@ -26,6 +26,9 @@ const MESSAGES: Record<string, string> = {
   'auth/invalid-credential': 'E-mail ou mot de passe incorrect.',
   'auth/user-not-found': 'E-mail ou mot de passe incorrect.',
   'auth/wrong-password': 'E-mail ou mot de passe incorrect.',
+  'auth/missing-password': 'Saisissez votre mot de passe.',
+  'auth/user-disabled': 'Ce compte a été désactivé.',
+  'auth/operation-not-allowed': 'La connexion par e-mail n’est pas activée.',
   'auth/too-many-requests': 'Trop de tentatives, réessayez dans quelques minutes.',
   'auth/network-request-failed': 'Pas de connexion internet.',
   'permission-denied': 'Accès refusé.',
@@ -42,7 +45,7 @@ export const useAuthStore = defineStore('auth', () => {
   const currentUser = shallowRef<User | null>(null);
   const foyerId = ref<string | null>(null);
   const foyer = ref<Foyer | null>(null);
-  /** false tant que Firebase n'a pas dit si une session existe (utile pour le guard du routeur). */
+  /** false tant que la session et le foyer de l'utilisateur ne sont pas connus (pour la garde du routeur). */
   const ready = ref(false);
   const loading = ref(false);
   const error = ref<string | null>(null);
@@ -52,8 +55,6 @@ export const useAuthStore = defineStore('auth', () => {
   let unsubUser: Unsubscribe | null = null;
   let unsubFoyer: Unsubscribe | null = null;
   let unsubAuth: Unsubscribe | null = null;
-  let resolveReady!: () => void;
-  const readyPromise = new Promise<void>((r) => (resolveReady = r));
 
   /** Bascule la synchro des données quand le foyer de l'utilisateur change. */
   function appliquerFoyer(id: string | null) {
@@ -93,9 +94,9 @@ export const useAuthStore = defineStore('auth', () => {
       currentUser.value = user;
       if (!user) {
         ready.value = true;
-        resolveReady();
         return;
       }
+      ready.value = false; // foyer pas encore connu
       // users/{uid} en direct : la synchro démarre dès que le document est écrit
       // (inscription) et redémarre si l'utilisateur rejoint un autre foyer.
       unsubUser = onSnapshot(
@@ -103,20 +104,32 @@ export const useAuthStore = defineStore('auth', () => {
         (snap) => {
           appliquerFoyer(snap.exists() ? (snap.data() as UserDoc).foyerId : null);
           ready.value = true;
-          resolveReady();
         },
         (e) => {
           error.value = messageErreur(e);
           ready.value = true;
-          resolveReady();
         },
       );
     });
   }
 
-  /** Attend que l'état de connexion initial soit connu. */
+  /** Attend que la session et le foyer soient connus. */
   function waitReady(): Promise<void> {
-    return readyPromise;
+    if (ready.value) return Promise.resolve();
+    return new Promise((resolve) => {
+      const stop = watch(ready, (ok) => {
+        if (!ok) return;
+        stop();
+        resolve();
+      });
+    });
+  }
+
+  /** Après une création / adhésion : n'attend pas l'instantané de users/{uid} pour connaître le foyer. */
+  function foyerChoisi(id: string): string {
+    appliquerFoyer(id);
+    ready.value = true;
+    return id;
   }
 
   async function run<T>(fn: () => Promise<T>): Promise<T> {
@@ -136,8 +149,11 @@ export const useAuthStore = defineStore('auth', () => {
     return run(async () => {
       const { user } = await createUserWithEmailAndPassword(auth, email.trim(), password);
       try {
-        if ('code' in options) await rejoindreFoyer(user.uid, options.code);
-        else await creerFoyer(user.uid, options.nomFoyer);
+        foyerChoisi(
+          'code' in options
+            ? await rejoindreFoyer(user.uid, options.code)
+            : await creerFoyer(user.uid, options.nomFoyer),
+        );
       } catch (e) {
         // Compte créé mais sans foyer : on le supprime pour pouvoir réessayer avec le même e-mail.
         await user.delete().catch(() => undefined);
@@ -163,7 +179,7 @@ export const useAuthStore = defineStore('auth', () => {
   function joinFoyer(code: string) {
     return run(async () => {
       if (!currentUser.value) throw new FoyerError('Connectez-vous d’abord.');
-      return rejoindreFoyer(currentUser.value.uid, code);
+      return foyerChoisi(await rejoindreFoyer(currentUser.value.uid, code));
     });
   }
 
@@ -171,7 +187,7 @@ export const useAuthStore = defineStore('auth', () => {
   function createFoyer(nom: string) {
     return run(async () => {
       if (!currentUser.value) throw new FoyerError('Connectez-vous d’abord.');
-      return creerFoyer(currentUser.value.uid, nom);
+      return foyerChoisi(await creerFoyer(currentUser.value.uid, nom));
     });
   }
 

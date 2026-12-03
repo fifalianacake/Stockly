@@ -1,2 +1,36 @@
-/* For information on how to create your own theme, please refer to:
-http://ionicframework.com/docs/theming/ */
+/* Relie les tokens (tokens.css) aux variables Ionic : https://ionicframework.com/docs/theming/ */
+
+/* .md / .ios : même spécificité que la palette sombre d'Ionic, pour la surcharger. */
+:root,
+:root.md,
+:root.ios {
+  --ion-font-family: var(--app-font-family);
+  --ion-background-color: var(--app-color-bg);
+  --ion-text-color: var(--app-color-text);
+  --ion-item-background: var(--app-color-surface);
+  --ion-card-background: var(--app-color-surface);
+  --ion-toolbar-background: var(--app-color-bg);
+  --ion-toolbar-color: var(--app-color-text);
+  --ion-tab-bar-background: var(--app-color-surface);
+  --ion-tab-bar-color: var(--app-color-text-muted);
+  --ion-tab-bar-color-selected: var(--app-color-text);
+  --ion-placeholder-color: var(--app-color-text-muted);
+
+  /* Le jaune est un fond d'action, jamais une couleur de texte. */
+  --ion-color-primary: var(--app-color-action);
+  --ion-color-primary-contrast: var(--app-color-on-action);
+  --ion-color-primary-shade: var(--app-color-action-pressed);
+  --ion-color-primary-tint: var(--app-color-action);
+  --ion-color-danger: var(--app-color-danger);
+  --ion-color-danger-contrast: var(--app-color-surface);
+  --ion-color-danger-shade: var(--app-color-danger);
+  --ion-color-danger-tint: var(--app-color-danger);
+  --ion-color-success: var(--app-color-success);
+  --ion-color-success-contrast: var(--app-color-surface);
+  --ion-color-success-shade: var(--app-color-success);
+  --ion-color-success-tint: var(--app-color-success);
+  --ion-color-medium: var(--app-color-text-muted);
+  --ion-color-medium-contrast: var(--app-color-surface);
+  --ion-color-medium-shade: var(--app-color-text-muted);
+  --ion-color-medium-tint: var(--app-color-text-muted);
+}
