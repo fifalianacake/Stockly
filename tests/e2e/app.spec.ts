@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-test('visits the app root url', async ({ page }) => {
+test('sans session, la racine mène à la page de connexion', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('ion-content')).toContainText('Tab 1 page');
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.locator('ion-content')).toContainText('Stockly');
 });

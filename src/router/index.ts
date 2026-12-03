@@ -8,48 +8,24 @@ import { redirection } from './guard';
 import { useAuthStore } from '@/stores/auth';
 
 const routes: RouteRecordRaw[] = [
-  {
-    path: '/',
-    redirect: '/tabs/tab1',
-  },
-  {
-    path: '/login',
-    component: () => import('@/views/LoginPage.vue'),
-  },
-  {
-    path: '/foyer',
-    component: () => import('@/views/FoyerPage.vue'),
-  },
+  { path: '/', redirect: '/tabs/stock' },
+  { path: '/login', component: () => import('@/views/LoginPage.vue') },
+  { path: '/foyer', component: () => import('@/views/FoyerPage.vue') },
   {
     path: '/tabs/',
     component: TabsPage,
     children: [
-      {
-        path: '',
-        redirect: '/tabs/tab1',
-      },
-      {
-        path: 'tab1',
-        component: () => import('@/views/Stock.vue'),
-      },
-      {
-        path: 'tab2',
-        component: () => import('@/views/Produits.vue'),
-      },
-      {
-        path: 'tab3',
-        component: () => import('@/views/Inventaire.vue'),
-      },
-      {
-        path: 'tab4',
-        component: () => import('@/views/Besoins.vue'),
-      },
-      {
-        path: 'tab5',
-        component: () => import('@/views/Budget.vue'),
-      },
+      { path: '', redirect: '/tabs/stock' },
+      { path: 'stock', component: () => import('@/views/StockPage.vue') },
+      { path: 'produits', component: () => import('@/views/ProduitsPage.vue') },
+      { path: 'inventaire', component: () => import('@/views/InventaireListPage.vue') },
+      { path: 'besoins', component: () => import('@/views/BesoinsPage.vue') },
+      { path: 'budget', component: () => import('@/views/BudgetPage.vue') },
     ],
   },
+  { path: '/produits/:id', component: () => import('@/views/ProduitDetailPage.vue') },
+  { path: '/categories', component: () => import('@/views/CategoriesPage.vue') },
+  { path: '/inventaire/:id', component: () => import('@/views/InventaireSaisiePage.vue') },
 ];
 
 const router = createRouter({

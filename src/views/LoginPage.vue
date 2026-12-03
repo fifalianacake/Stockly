@@ -28,6 +28,7 @@
             autocomplete="email"
             inputmode="email"
           />
+          <p v-if="erreurs.email" class="app-field-error" role="alert">{{ erreurs.email }}</p>
           <ion-input
             v-model="motDePasse"
             class="app-field"
@@ -47,12 +48,14 @@
               <ion-icon slot="icon-only" :icon="motDePasseVisible ? eyeOffOutline : eyeOutline" aria-hidden="true" />
             </ion-button>
           </ion-input>
+          <p v-if="erreurs.motDePasse" class="app-field-error" role="alert">{{ erreurs.motDePasse }}</p>
 
           <foyer-choix v-if="onglet === 'inscription'" v-model:mode="mode" v-model:nom="nom" v-model:code="code" />
+          <p v-if="erreurs.code" class="app-field-error" role="alert">{{ erreurs.code }}</p>
 
-          <p v-if="message" class="app-alert" role="alert">
+          <p v-if="auth.error" class="app-alert" role="alert">
             <ion-icon :icon="alertCircleOutline" aria-hidden="true" />
-            <span>{{ message }}</span>
+            <span>{{ auth.error }}</span>
           </p>
 
           <ion-button type="submit" expand="block" :disabled="auth.loading">
@@ -79,11 +82,12 @@ import {
   onIonViewDidLeave,
 } from '@ionic/vue';
 import { alertCircleOutline, basketOutline, eyeOffOutline, eyeOutline } from 'ionicons/icons';
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import FoyerChoix from '@/components/FoyerChoix.vue';
 import { useAuthStore } from '@/stores/auth';
 import { codeValide, normaliserCode } from '@/utils/code';
+import { estValide, type Erreurs } from '@/utils/validation';
 
 const auth = useAuthStore();
 
@@ -94,30 +98,29 @@ const motDePasseVisible = ref(false);
 const mode = ref<'creer' | 'rejoindre'>('creer');
 const nom = ref('');
 const code = ref('');
-const erreurSaisie = ref<string | null>(null);
-
-const message = computed(() => erreurSaisie.value ?? auth.error);
+const erreurs = ref<Erreurs<'email' | 'motDePasse' | 'code'>>({});
 
 function effacerErreurs() {
-  erreurSaisie.value = null;
+  erreurs.value = {};
   auth.error = null;
 }
 
 /** Vérifications faites avant d'appeler Firebase (évite de créer un compte pour rien). */
-function verifier(): string | null {
-  if (!email.value.trim()) return 'Saisissez votre adresse e-mail.';
-  if (!motDePasse.value) return 'Saisissez votre mot de passe.';
+function validate() {
+  const e: typeof erreurs.value = {};
+  if (!email.value.trim()) e.email = 'Saisissez votre adresse e-mail.';
+  if (!motDePasse.value) e.motDePasse = 'Saisissez votre mot de passe.';
   if (onglet.value === 'inscription' && mode.value === 'rejoindre' && !codeValide(normaliserCode(code.value))) {
-    return "Code d'invitation invalide (6 caractères).";
+    e.code = "Code d'invitation invalide (6 caractères).";
   }
-  return null;
+  return e;
 }
 
 async function envoyer() {
   if (auth.loading) return;
   effacerErreurs();
-  erreurSaisie.value = verifier();
-  if (erreurSaisie.value) return;
+  erreurs.value = validate();
+  if (!estValide(erreurs.value)) return;
 
   try {
     if (onglet.value === 'connexion') await auth.login(email.value, motDePasse.value);

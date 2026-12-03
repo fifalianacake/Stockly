@@ -7,5 +7,5 @@ export interface EtatSession {
 export function redirection(path: string, { isLoggedIn, foyerId }: EtatSession): string | null {
   if (!isLoggedIn) return path === '/login' ? null : '/login';
   if (!foyerId) return path === '/foyer' ? null : '/foyer';
-  return path === '/login' || path === '/foyer' ? '/tabs/tab1' : null;
+  return path === '/login' || path === '/foyer' ? '/tabs/stock' : null;
 }
