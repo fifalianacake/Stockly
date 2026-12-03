@@ -22,7 +22,6 @@ export function computeDerniersInventaires(
   return res;
 }
 
-/** Fonction pure : stock calculé de chaque produit passé en paramètre. */
 export function computeStock(
   produits: Pick<Produit, 'id'>[],
   derniersInventaires: Map<Id, DernierInventaire>,
@@ -71,7 +70,6 @@ export interface ContexteMouvement {
 }
 
 export interface ResultatValidation {
-  /** Entrée à un prix différent du PU : l'interface peut proposer « mettre à jour le PU ? ». */
   proposerMajPu: boolean;
 }
 

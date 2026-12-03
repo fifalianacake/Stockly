@@ -1,4 +1,4 @@
-import { orderBy, where, type Unsubscribe } from 'firebase/firestore';
+import { limit, orderBy, where, type Unsubscribe } from 'firebase/firestore';
 
 import { createRepo } from './baseRepo';
 
@@ -9,20 +9,28 @@ const base = createRepo<Mouvement>('mouvements');
 export const mouvementRepo = {
   ...base,
 
-  /** Historique d'un produit, du plus récent au plus ancien (index composite idProd ASC, date DESC). */
   listByProduit(idProd: string): Promise<Mouvement[]> {
     return base.list(where('idProd', '==', idProd), orderBy('date', 'desc'));
   },
 
-  /** Mouvements entre deux dates incluses, triés par date. */
   listBetween(from: Date, to: Date): Promise<Mouvement[]> {
     return base.list(where('date', '>=', from), where('date', '<=', to), orderBy('date'));
   },
 
-  /** Écoute en direct les mouvements depuis `since` (inclus) ; null = tout l'historique. */
   watchSince(since: Date | null, cb: (items: Mouvement[]) => void, onError?: (e: Error) => void): Unsubscribe {
     return since
       ? base.watch(cb, onError, where('date', '>=', since), orderBy('date'))
       : base.watch(cb, onError, orderBy('date'));
+  },
+
+  /** Dernier mouvement d'un produit strictement avant `avant` (index idProd ASC, date DESC). */
+  async dernierAvant(idProd: string, avant: Date): Promise<Mouvement | null> {
+    const [m] = await base.list(
+      where('idProd', '==', idProd),
+      where('date', '<', avant),
+      orderBy('date', 'desc'),
+      limit(1),
+    );
+    return m ?? null;
   },
 };

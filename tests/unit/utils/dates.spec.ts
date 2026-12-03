@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { addWeeks, endOfWeek, startOfWeek, weekKey } from '@/utils/dates';
+import { addWeeks, endOfWeek, startOfWeek, weekKey, weekStart } from '@/utils/dates';
 
 // Mois 0-indexés : new Date(2026, 11, 3) = 3 décembre 2026 (jeudi).
 const D = (y: number, m: number, d: number, h = 0, mi = 0) => new Date(y, m - 1, d, h, mi);
@@ -90,5 +90,25 @@ describe('fuseau avec heure d’été (Europe/Paris)', () => {
     expect(startOfWeek(D(2026, 3, 29, 12))).toEqual(D(2026, 3, 23));
     expect(endOfWeek(D(2026, 3, 23))).toEqual(new Date(2026, 2, 29, 23, 59, 59, 999));
     expect(addWeeks(D(2026, 3, 23), 1)).toEqual(D(2026, 3, 30));
+  });
+});
+
+describe('weekStart', () => {
+  test.each([
+    ['2026-W49', D(2026, 11, 30)],
+    ['2026-W01', D(2025, 12, 29)],
+    ['2026-W53', D(2026, 12, 28)],
+    ['2027-W01', D(2027, 1, 4)],
+    ['2020-W53', D(2020, 12, 28)],
+  ])('%s → lundi', (key, lundi) => {
+    expect(weekStart(key)).toEqual(lundi);
+  });
+  test('aller-retour avec weekKey sur deux ans', () => {
+    for (let d = D(2026, 1, 1); d < D(2028, 1, 1); d = addWeeks(d, 1)) {
+      expect(weekStart(weekKey(d))).toEqual(startOfWeek(d));
+    }
+  });
+  test('clé invalide', () => {
+    expect(() => weekStart('2026-49')).toThrow();
   });
 });

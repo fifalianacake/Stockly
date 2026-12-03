@@ -35,3 +35,13 @@ export function weekKey(d: Date): string {
   const week = 1 + Math.round((t.getTime() - firstThursday.getTime()) / (7 * DAY_MS));
   return `${isoYear}-W${String(week).padStart(2, '0')}`;
 }
+
+/** Inverse de weekKey : '2026-W49' → lundi 30/11/2026 00:00 (heure locale). */
+export function weekStart(key: string): Date {
+  const m = /^(\d{4})-W(\d{2})$/.exec(key);
+  if (!m) throw new Error(`Clé de semaine invalide : ${key}`);
+  const annee = Number(m[1]);
+  const semaine = Number(m[2]);
+  const lundiS1 = startOfWeek(new Date(annee, 0, 4)); // le 4 janvier est toujours en semaine 1
+  return addWeeks(lundiS1, semaine - 1);
+}

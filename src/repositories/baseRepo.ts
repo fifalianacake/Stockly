@@ -22,7 +22,6 @@ import { db } from '@/firebase';
 
 let currentFoyerId: string | null = null;
 
-/** À appeler après la connexion (et avec null à la déconnexion). */
 export function setFoyerId(id: string | null): void {
   currentFoyerId = id;
 }
@@ -32,12 +31,10 @@ export function getFoyerId(): string {
   return currentFoyerId;
 }
 
-/** foyers/{foyerId}/{name} */
 export function col(name: string): CollectionReference<DocumentData> {
   return collection(db, 'foyers', getFoyerId(), name);
 }
 
-/** Convertit les Timestamp Firestore (1er niveau) en Date JS. */
 function fromFirestore<T>(snap: DocumentSnapshot<DocumentData>): T & { id: string } {
   const data = snap.data() ?? {};
   const out: Record<string, unknown> = { id: snap.id };
@@ -47,7 +44,6 @@ function fromFirestore<T>(snap: DocumentSnapshot<DocumentData>): T & { id: strin
   return out as T & { id: string };
 }
 
-/** Retire l'id et les undefined (refusés par Firestore). */
 function toFirestore(data: object): DocumentData {
   const out: DocumentData = {};
   for (const [k, v] of Object.entries(data)) {
@@ -58,7 +54,6 @@ function toFirestore(data: object): DocumentData {
 
 export interface Repo<T extends { id: string }> {
   list(...constraints: QueryConstraint[]): Promise<T[]>;
-  /** true si au moins un document correspond (requête limit 1). */
   exists(...constraints: QueryConstraint[]): Promise<boolean>;
   get(id: string): Promise<T | null>;
   add(data: Omit<T, 'id'>): Promise<string>;
@@ -102,7 +97,6 @@ export function createRepo<T extends { id: string }>(name: string): Repo<T> {
       await deleteDoc(doc(col(name), id));
     },
 
-    /** Écoute en direct (sync entre les téléphones du foyer). Retourne la fonction de désabonnement. */
     watch(cb, onError, ...constraints) {
       return onSnapshot(
         query(col(name), ...constraints),

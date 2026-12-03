@@ -47,6 +47,10 @@ export interface BesoinLigne {
   pu: number;
   montant: number;
   achete: boolean;
+  /** Renseignés par marquerAchete. */
+  qteAchetee?: number;
+  prixReel?: number;
+  idMouvement?: Id;
 }
 export interface Budget {
   semaine: string;

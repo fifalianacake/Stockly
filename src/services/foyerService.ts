@@ -12,13 +12,6 @@ import { db } from '@/firebase';
 import type { UserDoc } from '@/models/types';
 import { codeValide, genererCode, normaliserCode } from '@/utils/code';
 
-/*
- * Modèle :
- *   foyers/{foyerId}  { nom, code, membres: [uid], createdAt }
- *   codes/{code}      { foyerId }   ← index pour retrouver un foyer par son code
- *                                     sans donner aux non-membres le droit de lire /foyers
- *   users/{uid}       { foyerId, codeUtilise? }
- */
 
 export const userRef = (uid: string): DocumentReference => doc(db, 'users', uid);
 export const foyerRef = (foyerId: string): DocumentReference => doc(db, 'foyers', foyerId);
@@ -26,7 +19,6 @@ const codeRef = (code: string) => doc(db, 'codes', code);
 
 export class FoyerError extends Error {}
 
-/** Crée un foyer dont uid est l'unique membre, et y rattache l'utilisateur. Retourne le foyerId. */
 export async function creerFoyer(uid: string, nom: string): Promise<string> {
   const foyerId = doc(collection(db, 'foyers')).id;
 
@@ -49,10 +41,7 @@ export async function creerFoyer(uid: string, nom: string): Promise<string> {
   throw new FoyerError("Impossible de générer un code d'invitation, réessayez.");
 }
 
-/**
- * Rejoint le foyer correspondant au code. Si l'utilisateur était déjà dans un autre foyer,
- * il en est retiré. Retourne le foyerId rejoint.
- */
+
 export async function rejoindreFoyer(uid: string, saisie: string): Promise<string> {
   const code = normaliserCode(saisie);
   if (!codeValide(code)) throw new FoyerError("Code d'invitation invalide (6 caractères).");
@@ -68,7 +57,6 @@ export async function rejoindreFoyer(uid: string, saisie: string): Promise<strin
 
     if (ancien) tx.update(foyerRef(ancien), { membres: arrayRemove(uid) });
     tx.update(foyerRef(foyerId), { membres: arrayUnion(uid) });
-    // codeUtilise permet aux règles de vérifier que l'utilisateur connaît bien le code.
     tx.set(userRef(uid), { foyerId, codeUtilise: code } satisfies UserDoc);
     return foyerId;
   });
