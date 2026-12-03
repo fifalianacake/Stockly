@@ -25,6 +25,7 @@ const routes: RouteRecordRaw[] = [
   { path: '/produits/:id', component: () => import('@/views/ProduitDetailPage.vue') },
   { path: '/categories', component: () => import('@/views/CategoriesPage.vue') },
   { path: '/inventaire/:id', component: () => import('@/views/InventaireSaisiePage.vue') },
+  { path: '/inventaire/:id/detail', component: () => import('@/views/InventaireDetailPage.vue') },
 ];
 
 const router = createRouter({

@@ -75,6 +75,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useCategoriesStore } from '@/stores/categories';
 import { useMouvementsStore } from '@/stores/mouvements';
 import { useProduitsStore } from '@/stores/produits';
+import { dateCourte } from '@/utils/dates';
 import { formatAr, formatQte } from '@/utils/format';
 
 const auth = useAuthStore();
@@ -116,8 +117,6 @@ watch(
   { immediate: true },
 );
 onUnmounted(() => desabonner?.());
-
-const dateCourte = (d: Date) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 
 const lignes = computed(() => {
   const p = produit.value;

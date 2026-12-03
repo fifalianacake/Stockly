@@ -51,3 +51,7 @@ export function isoLocal(d: Date): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
+
+/** '3 déc. 2026' */
+export const dateCourte = (d: Date): string =>
+  d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });

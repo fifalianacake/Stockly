@@ -28,6 +28,12 @@ export interface Inventaire {
   note?: string;
   /** Comptages en cours (brouillon) puis figés à la validation : { [idProd]: qte }. */
   lignes?: Record<Id, number>;
+  /** Figés à la validation, pour recalculer les écarts plus tard. */
+  figes?: Record<Id, ValeursFigees>;
+}
+export interface ValeursFigees {
+  theorique: number;
+  pu: number;
 }
 export interface StockLigne {
   id: Id;
