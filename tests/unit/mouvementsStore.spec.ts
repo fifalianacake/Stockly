@@ -22,7 +22,6 @@ const prod = (id: string, over: Partial<Produit> = {}): Produit => ({
   idCat: 'c',
   unite: 'kg',
   seuilMin: 3,
-  consoHebdo: null,
   actif: true,
   ...over,
 });

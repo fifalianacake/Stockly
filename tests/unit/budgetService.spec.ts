@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { historique, parCategorie, plafondEffectif, prevu, reel, resume } from '@/services/budgetService';
+import { historique, parCategorie, plafondEffectif, reel, resume } from '@/services/budgetService';
 
 const D = (m: number, j: number, h = 12, mi = 0, s = 0, ms = 0) => new Date(2026, m - 1, j, h, mi, s, ms);
 const achat = (idProd: string, date: Date, entree: number, prix: number) => ({ idProd, date, entree, prix });
@@ -8,18 +8,6 @@ const conso = (idProd: string, date: Date) => ({ idProd, date, entree: 0, prix: 
 
 // 2026-W49 = lundi 30/11 → dimanche 06/12
 const S = '2026-W49';
-
-describe('prevu', () => {
-  test('Σ montant', () => {
-    expect(
-      prevu([
-        { idProd: 'a', montant: 3000 },
-        { idProd: 'b', montant: 1500 },
-      ]),
-    ).toBe(4500);
-  });
-  test('liste vide → 0', () => expect(prevu([])).toBe(0));
-});
 
 describe('reel', () => {
   test('Σ entree × prix sur la semaine', () => {
@@ -55,11 +43,7 @@ describe('parCategorie', () => {
     { id: 'vide', nom: 'Aucune dépense' },
   ];
 
-  test('prévu et réel par catégorie, triés, sans catégorie en dernier, catégories vides absentes', () => {
-    const lignes = [
-      { idProd: 'riz', montant: 6000 },
-      { idProd: 'carotte', montant: 2000 },
-    ];
+  test('dépenses par catégorie, triées, sans catégorie en dernier, catégories sans dépense absentes', () => {
     const mvts = [
       achat('huile', D(12, 1), 1, 8000),
       achat('riz', D(12, 2), 2, 3500),
@@ -67,15 +51,14 @@ describe('parCategorie', () => {
       conso('carotte', D(12, 3)),
       achat('carotte', D(12, 8), 1, 9999), // semaine suivante
     ];
-    expect(parCategorie(lignes, mvts, S, produits, categories)).toEqual([
-      { idCat: 'epi', nom: 'Épicerie', prevu: 6000, reel: 15000 },
-      { idCat: 'leg', nom: 'Légumes', prevu: 2000, reel: 0 },
-      { idCat: null, nom: 'Sans catégorie', prevu: 0, reel: 500 },
+    expect(parCategorie(mvts, S, produits, categories)).toEqual([
+      { idCat: 'epi', nom: 'Épicerie', reel: 15000 },
+      { idCat: null, nom: 'Sans catégorie', reel: 500 },
     ]);
   });
 
   test('rien → liste vide', () => {
-    expect(parCategorie([], [], S, produits, categories)).toEqual([]);
+    expect(parCategorie([], S, produits, categories)).toEqual([]);
   });
 });
 
@@ -83,7 +66,7 @@ describe('plafondEffectif', () => {
   const budgets = [
     { semaine: '2026-W45', plafond: 100000 },
     { semaine: '2026-W47', plafond: 120000 },
-    { semaine: '2026-W48' }, // photo du prévu, pas de plafond
+    { semaine: '2026-W48' }, // pas de plafond
     { semaine: '2026-W51', plafond: 90000 },
   ];
   test('semaine avec plafond', () => {
@@ -107,35 +90,29 @@ describe('plafondEffectif', () => {
 });
 
 describe('resume et historique', () => {
-  const budgets = [
-    { semaine: '2026-W48', plafond: 50000, prevu: 42000 },
-    { semaine: S, prevu: 30000 },
-  ];
-  const lignes = [{ semaine: S, idProd: 'riz', montant: 35000 }];
+  const budgets = [{ semaine: '2026-W48', plafond: 50000 }];
   const mvts = [achat('riz', D(12, 2), 2, 10000), achat('riz', D(11, 25), 1, 45000)];
 
-  test('resume : lignes prioritaires sur la photo, plafond repris, reste = plafond − dépensé', () => {
-    expect(resume(S, budgets, lignes, mvts)).toEqual({
+  test('resume : plafond repris, reste = plafond − dépensé', () => {
+    expect(resume(S, budgets, mvts)).toEqual({
       semaine: S,
       plafond: 50000,
       reprisDe: '2026-W48',
-      prevu: 35000,
       reel: 20000,
       reste: 30000,
     });
   });
 
-  test('resume : sans lignes → photo ; sans plafond → reste null', () => {
-    expect(resume('2026-W48', budgets, [], mvts)).toMatchObject({ prevu: 42000, reel: 45000, reste: 5000 });
-    expect(resume('2026-W40', budgets, [], [])).toMatchObject({ plafond: null, prevu: 0, reel: 0, reste: null });
+  test('resume : sans plafond → reste null', () => {
+    expect(resume('2026-W40', budgets, [])).toMatchObject({ plafond: null, reel: 0, reste: null });
   });
 
   test('historique : n semaines, de la plus ancienne à la courante', () => {
-    const h = historique(budgets, lignes, mvts, S);
+    const h = historique(budgets, mvts, S);
     expect(h).toHaveLength(8);
     expect(h[0].semaine).toBe('2026-W42');
     expect(h[7]).toMatchObject({ semaine: S, reel: 20000 });
     expect(h[6]).toMatchObject({ semaine: '2026-W48', reel: 45000, reste: 5000 });
-    expect(historique([], [], [], '2027-W02', 3).map((r) => r.semaine)).toEqual(['2026-W53', '2027-W01', '2027-W02']);
+    expect(historique([], [], '2027-W02', 3).map((r) => r.semaine)).toEqual(['2026-W53', '2027-W01', '2027-W02']);
   });
 });

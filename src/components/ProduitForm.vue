@@ -131,7 +131,7 @@ function enregistrer() {
   // Pas d'await : hors ligne, l'écriture n'est confirmée qu'au retour du réseau.
   const ecriture = props.produit
     ? produitRepo.update(props.produit.id, champs)
-    : produitRepo.add({ ...champs, consoHebdo: null, actif: true });
+    : produitRepo.add({ ...champs, actif: true });
   ecriture.catch(() => toast.erreur('Le produit n’a pas pu être enregistré.'));
   emit('fermer');
 }

@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia';
 import { computed } from 'vue';
 
-import { useBesoinsStore } from './besoins';
 import { useCategoriesStore } from './categories';
 import { useCollection } from './collectionStore';
 import { useProduitsStore } from './produits';
@@ -22,7 +21,6 @@ import { addWeeks, weekStart } from '@/utils/dates';
 
 export const useBudgetStore = defineStore('budget', () => {
   const base = useCollection(budgetRepo);
-  const besoins = useBesoinsStore();
   const produits = useProduitsStore();
   const categories = useCategoriesStore();
 
@@ -45,17 +43,16 @@ export const useBudgetStore = defineStore('budget', () => {
   async function chargerSemaine(semaine: string): Promise<ResumeSemaine & { parCategorie: LigneCategorie[] }> {
     const { debut, fin } = bornesSemaine(semaine);
     const mvts = await mouvementsEntre(debut, fin);
-    const lignes = besoins.lignesDe(semaine);
     return {
-      ...resume(semaine, budgets.value, besoins.items, mvts),
-      parCategorie: parCategorie(lignes, mvts, semaine, produits.items, categories.items),
+      ...resume(semaine, budgets.value, mvts),
+      parCategorie: parCategorie(mvts, semaine, produits.items, categories.items),
     };
   }
 
   async function chargerHistorique(semaineCourante: string, n = 8): Promise<ResumeSemaine[]> {
     const debut = addWeeks(weekStart(semaineCourante), -(n - 1));
     const mvts = await mouvementsEntre(debut, bornesSemaine(semaineCourante).fin);
-    return historique(budgets.value, besoins.items, mvts, semaineCourante, n);
+    return historique(budgets.value, mvts, semaineCourante, n);
   }
 
   return { ...base, budgets, plafond, definirPlafond, chargerSemaine, chargerHistorique };

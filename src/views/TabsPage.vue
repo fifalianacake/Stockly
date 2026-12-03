@@ -14,13 +14,12 @@
 
 <script setup lang="ts">
 import { IonIcon, IonLabel, IonPage, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } from '@ionic/vue';
-import { cartOutline, clipboardOutline, cubeOutline, pricetagsOutline, walletOutline } from 'ionicons/icons';
+import { clipboardOutline, cubeOutline, pricetagsOutline, walletOutline } from 'ionicons/icons';
 
 const onglets = [
   { nom: 'stock', libelle: 'Stock', icon: cubeOutline },
   { nom: 'produits', libelle: 'Produits', icon: pricetagsOutline },
   { nom: 'inventaire', libelle: 'Inventaire', icon: clipboardOutline },
-  { nom: 'besoins', libelle: 'Besoins', icon: cartOutline },
   { nom: 'budget', libelle: 'Budget', icon: walletOutline },
 ];
 </script>

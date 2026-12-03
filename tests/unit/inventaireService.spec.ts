@@ -25,7 +25,6 @@ const prod = (id: string, pu: number, unite: Produit['unite'] = 'kg'): Produit =
   idCat: 'c',
   unite,
   seuilMin: 0,
-  consoHebdo: null,
   actif: true,
 });
 const riz = prod('riz', 3000);

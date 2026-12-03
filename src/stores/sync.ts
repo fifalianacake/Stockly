@@ -1,4 +1,3 @@
-import { useBesoinsStore } from './besoins';
 import { useBudgetStore } from './budget';
 import { useCategoriesStore } from './categories';
 import { useInventairesStore } from './inventaires';
@@ -14,7 +13,6 @@ const allStores = () => [
   useMouvementsStore(),
   useInventairesStore(),
   useStockLignesStore(),
-  useBesoinsStore(),
   useBudgetStore(),
 ];
 

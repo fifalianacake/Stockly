@@ -11,7 +11,6 @@ export interface Produit {
   idCat: Id;
   unite: 'pièce' | 'kg' | 'g' | 'L' | 'paquet';
   seuilMin: number;
-  consoHebdo: number | null;
   actif: boolean;
 }
 export interface Mouvement {
@@ -37,27 +36,10 @@ export interface StockLigne {
   qte: number;
   idInventaire: Id;
 }
-export interface BesoinLigne {
-  id: Id;
-  semaine: string;
-  idProd: Id;
-  stockActuel: number;
-  consoPrevue: number;
-  qteBesoin: number;
-  pu: number;
-  montant: number;
-  achete: boolean;
-  /** Renseignés par marquerAchete. */
-  qteAchetee?: number;
-  prixReel?: number;
-  idMouvement?: Id;
-}
 export interface Budget {
   semaine: string;
   /** Absent tant que l'utilisateur n'a rien fixé (et qu'aucun plafond n'a été repris). */
   plafond?: number;
-  /** Photo de Σ montant des besoins, prise à chaque sauvegarde de la liste. */
-  prevu?: number;
   note?: string;
 }
 export interface Foyer {

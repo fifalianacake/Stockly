@@ -19,7 +19,6 @@ const routes: RouteRecordRaw[] = [
       { path: 'stock', component: () => import('@/views/StockPage.vue') },
       { path: 'produits', component: () => import('@/views/ProduitsPage.vue') },
       { path: 'inventaire', component: () => import('@/views/InventaireListPage.vue') },
-      { path: 'besoins', component: () => import('@/views/BesoinsPage.vue') },
       { path: 'budget', component: () => import('@/views/BudgetPage.vue') },
     ],
   },

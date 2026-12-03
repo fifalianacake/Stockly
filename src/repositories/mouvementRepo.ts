@@ -1,4 +1,4 @@
-import { limit, orderBy, where, type Unsubscribe } from 'firebase/firestore';
+import { orderBy, where, type Unsubscribe } from 'firebase/firestore';
 
 import { createRepo } from './baseRepo';
 
@@ -26,16 +26,5 @@ export const mouvementRepo = {
     return since
       ? base.watch(cb, onError, where('date', '>=', since), orderBy('date'))
       : base.watch(cb, onError, orderBy('date'));
-  },
-
-  /** Dernier mouvement d'un produit strictement avant `avant` (index idProd ASC, date DESC). */
-  async dernierAvant(idProd: string, avant: Date): Promise<Mouvement | null> {
-    const [m] = await base.list(
-      where('idProd', '==', idProd),
-      where('date', '<', avant),
-      orderBy('date', 'desc'),
-      limit(1),
-    );
-    return m ?? null;
   },
 };

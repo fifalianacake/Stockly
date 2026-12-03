@@ -17,7 +17,6 @@ const prod = (id: string, nom: string, idCat: string, actif = true): Produit => 
   pu: 0,
   unite: 'pièce',
   seuilMin: 0,
-  consoHebdo: null,
 });
 
 beforeEach(() => setActivePinia(createPinia()));
