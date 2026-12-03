@@ -9,7 +9,6 @@ export class CategorieError extends Error {}
 /** Clé de comparaison pour l'unicité : nom.trim().toLowerCase(). */
 export const cleNom = (nom: string): string => nom.trim().toLowerCase();
 
-
 export function validerNom(nom: string, existantes: Categorie[], idIgnore?: string): string {
   const propre = nom.trim().replace(/\s+/g, ' ');
   if (!propre) throw new CategorieError('Le nom de la catégorie est obligatoire.');
@@ -33,7 +32,7 @@ export async function renommerCategorie(id: string, nom: string, existantes: Cat
 export async function supprimerCategorie(cat: Pick<Categorie, 'id' | 'nom'>): Promise<void> {
   if (await produitRepo.exists(where('idCat', '==', cat.id))) {
     throw new CategorieError(
-      `Impossible de supprimer « ${cat.nom} » : des produits y sont encore rattachés. ` +
+      `Impossible de supprimer « ${cat.nom} » : des produits y sont encore rattachés (y compris archivés). ` +
         "Déplacez-les vers une autre catégorie ou supprimez-les d'abord.",
     );
   }
