@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isMember(foyerId) {
+      return signedIn()
+        && request.auth.uid in get(/databases/$(database)/documents/foyers/$(foyerId)).data.membres;
+    }
+
+    // Chaque utilisateur ne voit et n'écrit que son propre document.
+    // Il ne peut pointer que vers un foyer dont il est membre APRÈS l'écriture (création ou adhésion).
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if signedIn() && request.auth.uid == uid
+        && request.auth.uid in getAfter(/databases/$(database)/documents/foyers/$(request.resource.data.foyerId)).data.membres;
+    }
+
+    // Index code → foyer : lecture d'un code précis seulement (pas de listing).
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && getAfter(/databases/$(database)/documents/foyers/$(request.resource.data.foyerId)).data.code == code;
+    }
+
+    match /foyers/{foyerId} {
+      allow read: if isMember(foyerId);
+
+      // Création : on est l'unique membre.
+      allow create: if signedIn() && request.resource.data.membres == [request.auth.uid];
+
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membres'])
+        && (
+          // Adhésion : on ne s'ajoute que soi-même, et seulement en prouvant connaître le code.
+          (request.resource.data.membres.toSet().difference(resource.data.membres.toSet()) == [request.auth.uid].toSet()
+            && resource.data.membres.toSet().difference(request.resource.data.membres.toSet()).size() == 0
+            && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.codeUtilise == resource.data.code)
+          ||
+          // Départ : un membre ne retire que lui-même.
+          (request.auth.uid in resource.data.membres
+            && resource.data.membres.toSet().difference(request.resource.data.membres.toSet()) == [request.auth.uid].toSet()
+            && request.resource.data.membres.toSet().difference(resource.data.membres.toSet()).size() == 0)
+        );
+
+      // Données du foyer (produits, mouvements, …) : membres uniquement.
+      match /{collection}/{docId} {
+        allow read, write: if isMember(foyerId);
+      }
+    }
+  }
+}
