@@ -15,6 +15,7 @@
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
+    "test:unit:tz": "TZ=Europe/Paris vitest run tests/unit/utils",
     "test:e2e": "playwright test"
   },
   "dependencies": {
