@@ -287,3 +287,35 @@ ion-popover {
 ion-popover::part(content) {
   border-radius: var(--app-radius-field);
 }
+
+/* Liste groupée en carte */
+ion-list.app-list {
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--app-radius-card);
+  background: var(--app-color-surface);
+}
+
+.app-list ion-item {
+  --min-height: var(--app-size-row);
+  --border-color: var(--app-color-surface-muted);
+  font-weight: var(--app-font-weight-medium);
+}
+
+.app-list ion-badge {
+  --background: var(--app-color-pastel-sun);
+  --color: var(--app-color-text);
+  padding: var(--app-space-1) var(--app-space-3);
+  border-radius: var(--app-radius-pill);
+}
+
+.app-list > :last-child ion-item,
+.app-list > ion-item:last-child {
+  --border-width: 0;
+  --inner-border-width: 0;
+}
+
+.app-list ion-item-option {
+  font-weight: var(--app-font-weight-bold);
+  text-transform: none;
+}
