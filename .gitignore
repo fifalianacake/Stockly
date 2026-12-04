@@ -37,3 +37,5 @@ npm-debug.log*
 /blob-report/
 /playwright/.cache/
 .env
+*.jks
+*.keystore
