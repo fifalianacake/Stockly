@@ -14,11 +14,8 @@
   --app-color-danger: #a63d2f;
   --app-color-danger-soft: #f9e3de;
   --app-color-success: #566b1f;
-  --app-color-warning-text: #8a5a00;
   --app-color-info: #2b5c8a;
   --app-color-pastel-terracotta: #f4d5cd;
-  --app-color-pastel-lavender: #e0dafb;
-  --app-color-pastel-olive: #e6ebd3;
   --app-color-pastel-sun: #ffe9b3;
 
   /* Typographie */
@@ -29,7 +26,6 @@
   --app-font-size-lg: 1.25rem;
   --app-font-size-xl: 1.75rem;
   --app-font-size-display: 2.5rem;
-  --app-font-weight-regular: 400;
   --app-font-weight-medium: 600;
   --app-font-weight-bold: 700;
   --app-line-height-tight: 1.2;
@@ -72,11 +68,8 @@
     --app-color-danger: #f29b8c;
     --app-color-danger-soft: #43271f;
     --app-color-success: #b7cc74;
-    --app-color-warning-text: #ffbb2e;
     --app-color-info: #9cc3e8;
     --app-color-pastel-terracotta: #4a322c;
-    --app-color-pastel-lavender: #37304f;
-    --app-color-pastel-olive: #38402a;
     --app-color-pastel-sun: #4a3d1c;
   }
 }

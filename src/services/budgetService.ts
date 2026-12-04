@@ -1,5 +1,5 @@
-import type { Budget, Categorie, Id, Mouvement, Produit } from '@/models/types';
-import { addWeeks, weekKey, weekStart } from '@/utils/dates';
+import type { Budget, Mouvement } from '@/models/types';
+import { addWeeks, weekStart } from '@/utils/dates';
 
 type MvtDepense = Pick<Mouvement, 'idProd' | 'date' | 'entree' | 'prix'>;
 
@@ -14,43 +14,6 @@ const depense = (m: MvtDepense) => (m.entree || 0) * (m.prix || 0);
 export function reel(mouvements: MvtDepense[], semaine: string): number {
   const b = bornesSemaine(semaine);
   return Math.round(mouvements.reduce((s, m) => (dansSemaine(m.date, b) ? s + depense(m) : s), 0));
-}
-
-export interface LigneCategorie {
-  idCat: Id | null;
-  nom: string;
-  reel: number;
-}
-
-export function parCategorie(
-  mouvements: MvtDepense[],
-  semaine: string,
-  produits: Pick<Produit, 'id' | 'idCat'>[],
-  categories: Pick<Categorie, 'id' | 'nom'>[],
-): LigneCategorie[] {
-  const catDe = new Map(produits.map((p) => [p.id, p.idCat]));
-  const nomCat = new Map(categories.map((c) => [c.id, c.nom]));
-  const acc = new Map<Id | null, number>();
-  const cle = (idProd: Id): Id | null => {
-    const idCat = catDe.get(idProd);
-    return idCat && nomCat.has(idCat) ? idCat : null;
-  };
-
-  const b = bornesSemaine(semaine);
-  for (const m of mouvements) {
-    if (!dansSemaine(m.date, b) || depense(m) <= 0) continue;
-    const k = cle(m.idProd);
-    acc.set(k, (acc.get(k) ?? 0) + depense(m));
-  }
-
-  const collator = new Intl.Collator('fr', { sensitivity: 'base' });
-  return [...acc.entries()]
-    .map(([idCat, total]) => ({
-      idCat,
-      nom: idCat ? nomCat.get(idCat)! : 'Sans catégorie',
-      reel: Math.round(total),
-    }))
-    .sort((a, b) => (a.idCat === null ? 1 : b.idCat === null ? -1 : collator.compare(a.nom, b.nom)));
 }
 
 export function plafondEffectif(
@@ -83,16 +46,4 @@ export function resume(
   const { plafond, reprisDe } = plafondEffectif(budgets, semaine);
   const r = reel(mouvements, semaine);
   return { semaine, plafond, reprisDe, reel: r, reste: plafond === null ? null : plafond - r };
-}
-
-export function historique(
-  budgets: Pick<Budget, 'semaine' | 'plafond'>[],
-  mouvements: MvtDepense[],
-  semaineCourante: string,
-  n = 8,
-): ResumeSemaine[] {
-  const debut = weekStart(semaineCourante);
-  return Array.from({ length: n }, (_, i) => weekKey(addWeeks(debut, i - n + 1))).map((s) =>
-    resume(s, budgets, mouvements),
-  );
 }

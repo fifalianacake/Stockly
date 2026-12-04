@@ -6,7 +6,7 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
-import { onSnapshot, Timestamp, type Unsubscribe } from 'firebase/firestore';
+import { onSnapshot, type Unsubscribe } from 'firebase/firestore';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef, watch } from 'vue';
 
@@ -17,7 +17,7 @@ import type { Foyer, UserDoc } from '@/models/types';
 import { creerFoyer, FoyerError, foyerRef, rejoindreFoyer, userRef } from '@/services/foyerService';
 
 /** À l'inscription : soit on crée un foyer (nomFoyer), soit on en rejoint un (code). */
-export type OptionsInscription = { nomFoyer: string } | { code: string };
+type OptionsInscription = { nomFoyer: string } | { code: string };
 
 const MESSAGES: Record<string, string> = {
   'auth/email-already-in-use': 'Cette adresse e-mail est déjà utilisée.',
@@ -69,14 +69,8 @@ export const useAuthStore = defineStore('auth', () => {
     startSync(id);
     unsubFoyer = onSnapshot(foyerRef(id), (snap) => {
       if (!snap.exists()) return;
-      const d = snap.data();
-      foyer.value = {
-        id: snap.id,
-        nom: d.nom,
-        code: d.code,
-        membres: d.membres ?? [],
-        createdAt: d.createdAt instanceof Timestamp ? d.createdAt.toDate() : new Date(),
-      };
+      const { nom, code } = snap.data() as Foyer;
+      foyer.value = { nom, code };
     });
   }
 

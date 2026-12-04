@@ -9,7 +9,7 @@ export class InventaireError extends Error {}
 
 const arrondi = (n: number): number => Math.round(n * 1000) / 1000;
 
-export interface LigneRecap {
+interface LigneRecap {
   produit: Produit;
   stockTheorique: number;
   qteComptee: number | null;

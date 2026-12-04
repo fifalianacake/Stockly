@@ -5,11 +5,11 @@ import { col, createRepo } from './baseRepo';
 import type { Budget } from '@/models/types';
 
 /** Un document par semaine : id = weekKey ('2026-W49'), écrit en merge → idempotent. */
-export type BudgetDoc = Budget & { id: string };
+type BudgetDoc = Budget & { id: string };
 
 const base = createRepo<BudgetDoc>('budgets');
 
-export const budgetRef = (semaine: string): DocumentReference => doc(col('budgets'), semaine);
+const budgetRef = (semaine: string): DocumentReference => doc(col('budgets'), semaine);
 
 export const budgetRepo = {
   ...base,

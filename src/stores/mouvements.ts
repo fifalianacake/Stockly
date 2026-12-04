@@ -24,7 +24,6 @@ export const useMouvementsStore = defineStore('mouvements', () => {
 
   /** Mouvements chargés : seulement ceux postérieurs au plus ancien « dernier inventaire ». */
   const items = shallowRef<Mouvement[]>([]);
-  const loading = ref(false);
   const loaded = ref(false);
   const error = ref<Error | null>(null);
   const actif = ref(false);
@@ -38,18 +37,15 @@ export const useMouvementsStore = defineStore('mouvements', () => {
 
   function abonner(since: Date | null) {
     unsub?.();
-    loading.value = true;
     error.value = null;
     unsub = mouvementRepo.watchSince(
       since,
       (list) => {
         items.value = list;
-        loading.value = false;
         loaded.value = true;
       },
       (e) => {
         error.value = e;
-        loading.value = false;
       },
     );
   }
@@ -66,7 +62,6 @@ export const useMouvementsStore = defineStore('mouvements', () => {
   function start() {
     if (actif.value) return;
     actif.value = true;
-    loading.value = true;
     if (dependancesPretes.value) abonner(depuis.value);
   }
 
@@ -75,7 +70,6 @@ export const useMouvementsStore = defineStore('mouvements', () => {
     unsub?.();
     unsub = null;
     items.value = [];
-    loading.value = false;
     loaded.value = false;
     error.value = null;
   }
@@ -108,7 +102,6 @@ export const useMouvementsStore = defineStore('mouvements', () => {
 
   return {
     items,
-    loading,
     loaded,
     error,
     start,

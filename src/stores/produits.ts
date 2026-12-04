@@ -9,7 +9,7 @@ import { produitRepo } from '@/repositories/produitRepo';
 
 const collator = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
 
-export interface GroupeCategorie {
+interface GroupeCategorie {
   /** null = catégorie supprimée ou introuvable. */
   categorie: Categorie | null;
   nom: string;
@@ -22,7 +22,6 @@ export const useProduitsStore = defineStore('produits', () => {
 
   /** Produits non archivés, triés par nom. */
   const actifs = computed(() => base.items.value.filter((p) => p.actif));
-  const archives = computed(() => base.items.value.filter((p) => !p.actif));
 
   /** Produits actifs regroupés par catégorie, groupes triés par nom de catégorie (« Sans catégorie » en dernier). */
   const byCategorie = computed<GroupeCategorie[]>(() => {
@@ -44,5 +43,5 @@ export const useProduitsStore = defineStore('produits', () => {
     return connus;
   });
 
-  return { ...base, actifs, archives, byCategorie };
+  return { ...base, actifs, byCategorie };
 });

@@ -34,7 +34,7 @@
 
 <script setup lang="ts">
 import { IonButton, IonContent, IonIcon, IonItem, IonLabel, IonList, IonModal, IonNote, IonPage } from '@ionic/vue';
-import { alertCircleOutline, pricetagsOutline, timeOutline } from 'ionicons/icons';
+import { alertCircleOutline, pricetagsOutline } from 'ionicons/icons';
 import { computed, onUnmounted, ref, shallowRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -42,8 +42,6 @@ import AppHeader from '@/components/AppHeader.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import ListeSquelette from '@/components/ListeSquelette.vue';
 import ProduitForm from '@/components/ProduitForm.vue';
-import { useConfirm } from '@/composables/useConfirm';
-import { useToast } from '@/composables/useToast';
 import type { Mouvement } from '@/models/types';
 import { mouvementRepo } from '@/repositories/mouvementRepo';
 import { dernierPrixAchat } from '@/services/stockService';
@@ -59,17 +57,14 @@ const produits = useProduitsStore();
 const images = useImagesStore();
 const categories = useCategoriesStore();
 const mouvements = useMouvementsStore();
-const toast = useToast();
-const { confirmer } = useConfirm();
 // Lu une seule fois : Ionic garde la page en cache quand on navigue ailleurs.
 const id = String(useRoute().params.id);
 
 const formOuvert = ref(false);
 const produit = computed(() => produits.byId[id]);
 
-/** Tout l'historique du produit (le store ne garde que la période depuis le dernier inventaire). */
-const historique = shallowRef<Mouvement[] | null>(null);
-const erreurHistorique = ref(false);
+/** Du plus récent au plus ancien ; le store des mouvements s'arrête au dernier inventaire. */
+const historique = shallowRef<Mouvement[]>([]);
 let desabonner: (() => void) | undefined;
 
 // Suit le foyer : la page peut rester en cache après une déconnexion.
@@ -78,18 +73,8 @@ watch(
   (foyerId) => {
     desabonner?.();
     desabonner = undefined;
-    historique.value = null;
-    erreurHistorique.value = false;
-    if (!foyerId) return;
-    try {
-      desabonner = mouvementRepo.watchByProduit(
-        id,
-        (liste) => (historique.value = liste),
-        () => (erreurHistorique.value = true),
-      );
-    } catch {
-      erreurHistorique.value = true;
-    }
+    historique.value = [];
+    if (foyerId) desabonner = mouvementRepo.watchByProduit(id, (liste) => (historique.value = liste));
   },
   { immediate: true },
 );
@@ -98,7 +83,7 @@ onUnmounted(() => desabonner?.());
 const lignes = computed(() => {
   const p = produit.value;
   if (!p) return [];
-  const achat = dernierPrixAchat(historique.value ?? []);
+  const achat = dernierPrixAchat(historique.value);
   const stock = mouvements.stockPret && p.actif ? formatQte(mouvements.stockActuel(p.id), p.unite) : '—';
   return [
     { libelle: 'Stock actuel', valeur: stock },

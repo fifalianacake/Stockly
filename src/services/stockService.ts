@@ -68,13 +68,13 @@ export class MouvementError extends Error {}
 
 export type NouveauMouvement = Omit<Mouvement, 'id'>;
 
-export interface ContexteMouvement {
+interface ContexteMouvement {
   produit: Produit | undefined;
   stockActuel: number;
   dernierInventaire: DernierInventaire | undefined;
 }
 
-export interface ResultatValidation {
+interface ResultatValidation {
   proposerMajPu: boolean;
 }
 

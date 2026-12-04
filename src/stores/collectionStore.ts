@@ -4,7 +4,7 @@ import { computed, ref, shallowRef } from 'vue';
 
 import type { Repo } from '@/repositories/baseRepo';
 
-export interface CollectionOptions<T> {
+interface CollectionOptions<T> {
   sort?: (a: T, b: T) => number;
 }
 
@@ -12,7 +12,6 @@ export interface CollectionOptions<T> {
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types -- type inféré
 export function useCollection<T extends { id: string }>(repo: Repo<T>, options: CollectionOptions<T> = {}) {
   const items = shallowRef<T[]>([]);
-  const loading = ref(false);
   /** true dès le premier instantané reçu (même vide). */
   const loaded = ref(false);
   const error = ref<Error | null>(null);
@@ -26,17 +25,14 @@ export function useCollection<T extends { id: string }>(repo: Repo<T>, options: 
 
   function start() {
     if (unsub) return; // déjà abonné
-    loading.value = true;
     error.value = null;
     unsub = repo.watch(
       (list) => {
         items.value = options.sort ? [...list].sort(options.sort) : list;
-        loading.value = false;
         loaded.value = true;
       },
       (e) => {
         error.value = e;
-        loading.value = false;
       },
     );
   }
@@ -45,12 +41,11 @@ export function useCollection<T extends { id: string }>(repo: Repo<T>, options: 
     unsub?.();
     unsub = null;
     items.value = [];
-    loading.value = false;
     loaded.value = false;
     error.value = null;
   }
 
-  return { items, byId, loading, loaded, error, start, stop, repo };
+  return { items, byId, loaded, error, start, stop };
 }
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types -- type Pinia inféré

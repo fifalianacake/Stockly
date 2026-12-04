@@ -8,7 +8,6 @@ import {
   limit,
   onSnapshot,
   query,
-  setDoc,
   Timestamp,
   updateDoc,
   type CollectionReference,
@@ -26,7 +25,7 @@ export function setFoyerId(id: string | null): void {
   currentFoyerId = id;
 }
 
-export function getFoyerId(): string {
+function getFoyerId(): string {
   if (!currentFoyerId) throw new Error('Aucun foyer sélectionné : utilisateur non connecté ?');
   return currentFoyerId;
 }
@@ -57,7 +56,6 @@ export interface Repo<T extends { id: string }> {
   exists(...constraints: QueryConstraint[]): Promise<boolean>;
   get(id: string): Promise<T | null>;
   add(data: Omit<T, 'id'>): Promise<string>;
-  set(id: string, data: Omit<T, 'id'>): Promise<void>;
   update(id: string, data: Partial<Omit<T, 'id'>>): Promise<void>;
   remove(id: string): Promise<void>;
   watch(cb: (items: T[]) => void, onError?: (e: Error) => void, ...constraints: QueryConstraint[]): Unsubscribe;
@@ -83,10 +81,6 @@ export function createRepo<T extends { id: string }>(name: string): Repo<T> {
     async add(data) {
       const ref = await addDoc(col(name), toFirestore(data));
       return ref.id;
-    },
-
-    async set(id, data) {
-      await setDoc(doc(col(name), id), toFirestore(data));
     },
 
     async update(id, data) {

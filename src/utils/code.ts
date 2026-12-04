@@ -1,5 +1,5 @@
 export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-export const CODE_LENGTH = 6;
+const CODE_LENGTH = 6;
 
 export function genererCode(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(CODE_LENGTH));

@@ -420,10 +420,6 @@ ion-select.app-field {
   color: var(--app-color-danger);
 }
 
-.app-list ion-note.app-texte-success {
-  color: var(--app-color-success);
-}
-
 /* Choix d'un produit : hauteur limitée, défilante */
 ion-list.app-list.app-list--choix {
   max-height: calc(var(--app-size-row) * 4);
@@ -547,14 +543,7 @@ ion-list.app-list.app-list--choix {
   gap: var(--app-space-2);
 }
 
-.app-photo__apercu {
-  width: 100%;
-  max-height: var(--app-size-photo);
-  border-radius: var(--app-radius-card);
-  background: var(--app-color-surface);
-  object-fit: contain;
-}
-
+.app-photo__apercu,
 .app-photo__fiche {
   flex-shrink: 0;
   width: 100%;

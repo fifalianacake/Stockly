@@ -1,4 +1,4 @@
-export interface EtatSession {
+interface EtatSession {
   isLoggedIn: boolean;
   foyerId: string | null;
 }

@@ -1,22 +1,17 @@
-import { doc, where, writeBatch } from 'firebase/firestore';
+import { doc, writeBatch } from 'firebase/firestore';
 
 import { cleNom } from './categorieService';
 
 import { db } from '@/firebase';
 import type { Categorie, Produit } from '@/models/types';
 import { col } from '@/repositories/baseRepo';
-import { imageRepo } from '@/repositories/imageRepo';
-import { stockLigneRepo } from '@/repositories/inventaireRepo';
-import { mouvementRepo } from '@/repositories/mouvementRepo';
 import { produitRepo } from '@/repositories/produitRepo';
 import type { Erreurs } from '@/utils/validation';
-
-export type ResultatSuppression = 'archive' | 'supprime';
 
 export const UNITES: Produit['unite'][] = ['pièce', 'kg', 'g', 'L', 'paquet'];
 
 /** Contenu du formulaire ; null = nombre absent ou illisible. */
-export interface SaisieProduit {
+interface SaisieProduit {
   nom: string;
   idCat: string;
   pu: number | null;
@@ -70,32 +65,6 @@ export function enregistrerProduit(
   if (image) batch.set(doc(col('images'), produit.id), { data: image });
   else if (image === null) batch.delete(doc(col('images'), produit.id));
   return batch.commit();
-}
-
-export async function aDeLHistorique(idProd: string): Promise<boolean> {
-  const [mouvements, inventaires] = await Promise.all([
-    mouvementRepo.exists(where('idProd', '==', idProd)),
-    stockLigneRepo.exists(where('idProd', '==', idProd)),
-  ]);
-  return mouvements || inventaires;
-}
-
-export async function supprimerProduit(idProd: string): Promise<ResultatSuppression> {
-  if (await aDeLHistorique(idProd)) {
-    await produitRepo.update(idProd, { actif: false });
-    return 'archive';
-  }
-  await produitRepo.remove(idProd);
-  await imageRepo.remove(idProd);
-  return 'supprime';
-}
-
-export async function archiverProduit(idProd: string): Promise<void> {
-  await produitRepo.update(idProd, { actif: false });
-}
-
-export async function restaurerProduit(idProd: string): Promise<void> {
-  await produitRepo.update(idProd, { actif: true });
 }
 
 /** Réponse « oui » à « mettre à jour le PU ? » après une entrée à un autre prix. */

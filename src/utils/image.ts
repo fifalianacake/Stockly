@@ -5,11 +5,7 @@ const TAILLE_MAX = 100_000;
 export class ImageError extends Error {}
 
 /** Garde les proportions et n'agrandit jamais. */
-export function dimensionsReduites(
-  largeur: number,
-  hauteur: number,
-  max: number,
-): { largeur: number; hauteur: number } {
+function dimensionsReduites(largeur: number, hauteur: number, max: number): { largeur: number; hauteur: number } {
   const echelle = Math.min(1, max / Math.max(largeur, hauteur));
   return {
     largeur: Math.max(1, Math.round(largeur * echelle)),
