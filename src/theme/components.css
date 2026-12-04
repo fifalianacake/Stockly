@@ -524,8 +524,16 @@ ion-list.app-list.app-list--choix {
   padding: var(--app-space-4);
   border-radius: var(--app-radius-card);
   background: var(--app-color-surface);
+  text-align: center;
 }
 
 .app-total strong {
   font-size: var(--app-font-size-xl);
+}
+
+/* Budget dépassé */
+.app-total--depasse {
+  background: var(--app-color-danger-soft);
+  color: var(--app-color-danger);
+  font-weight: var(--app-font-weight-bold);
 }

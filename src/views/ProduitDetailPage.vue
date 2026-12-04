@@ -11,7 +11,6 @@
         <empty-state v-else-if="!produit" :icon="pricetagsOutline" texte="Produit introuvable." />
         <template v-else>
           <h1 class="app-heading">{{ produit.nom }}</h1>
-          <p v-if="!produit.actif" class="app-help">Produit archivé.</p>
           <ion-list class="app-list">
             <ion-item v-for="ligne in lignes" :key="ligne.libelle">
               <ion-label>{{ ligne.libelle }}</ion-label>
@@ -21,30 +20,8 @@
 
           <div class="app-stack">
             <ion-button expand="block" @click="formOuvert = true">Modifier</ion-button>
-            <ion-button v-if="produit.actif" expand="block" fill="clear" @click="archiver">Archiver</ion-button>
-            <ion-button v-else expand="block" fill="clear" @click="restaurer">Restaurer</ion-button>
           </div>
 
-          <section class="app-stack">
-            <h2 class="app-section-title">Historique</h2>
-            <p v-if="erreurHistorique" class="app-alert" role="alert">
-              <ion-icon :icon="alertCircleOutline" aria-hidden="true" />
-              <span>Impossible de charger l’historique.</span>
-            </p>
-            <liste-squelette v-else-if="historique === null" :lignes="3" />
-            <empty-state v-else-if="!historique.length" :icon="timeOutline" texte="Aucun mouvement pour le moment." />
-            <ion-list v-else class="app-list">
-              <ion-item v-for="m in historique" :key="m.id">
-                <ion-label>
-                  <h2>{{ dateCourte(m.date) }}</h2>
-                  <p v-if="m.entree && m.prix">{{ formatAr(m.prix) }} / {{ produit.unite }}</p>
-                </ion-label>
-                <ion-note slot="end" :class="{ 'app-texte-success': m.entree }">
-                  {{ m.entree ? '+' : '−' }}{{ formatQte(m.entree || m.sortie, produit.unite) }}
-                </ion-note>
-              </ion-item>
-            </ion-list>
-          </section>
         </template>
       </main>
 
@@ -69,13 +46,11 @@ import { useConfirm } from '@/composables/useConfirm';
 import { useToast } from '@/composables/useToast';
 import type { Mouvement } from '@/models/types';
 import { mouvementRepo } from '@/repositories/mouvementRepo';
-import { archiverProduit, restaurerProduit } from '@/services/produitService';
 import { dernierPrixAchat } from '@/services/stockService';
 import { useAuthStore } from '@/stores/auth';
 import { useCategoriesStore } from '@/stores/categories';
 import { useMouvementsStore } from '@/stores/mouvements';
 import { useProduitsStore } from '@/stores/produits';
-import { dateCourte } from '@/utils/dates';
 import { formatAr, formatQte } from '@/utils/format';
 
 const auth = useAuthStore();
@@ -132,13 +107,5 @@ const lignes = computed(() => {
   ];
 });
 
-// Pas d'await sur les écritures : hors ligne, elles ne sont confirmées qu'au retour du réseau.
-async function archiver() {
-  if (!(await confirmer(`Archiver « ${produit.value.nom} » ? Il n’apparaîtra plus dans les listes.`))) return;
-  archiverProduit(id).catch(() => toast.erreur('Le produit n’a pas pu être archivé.'));
-}
 
-function restaurer() {
-  restaurerProduit(id).catch(() => toast.erreur('Le produit n’a pas pu être restauré.'));
-}
 </script>
