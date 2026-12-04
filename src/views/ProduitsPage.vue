@@ -32,6 +32,10 @@
           <empty-state v-if="!visibles.length" :icon="searchOutline" texte="Aucun produit ne correspond." />
           <ion-list v-else class="app-list">
             <ion-item v-for="p in visibles" :key="p.id" :router-link="`/produits/${p.id}`" :detail="false">
+              <ion-thumbnail slot="start" class="app-vignette" aria-hidden="true">
+                <img v-if="images.byId[p.id]" :src="images.byId[p.id].data" alt="" />
+                <ion-icon v-else :icon="imageOutline" />
+              </ion-thumbnail>
               <ion-label>
                 <h2>{{ p.nom }}</h2>
                 <p>{{ categories.byId[p.idCat]?.nom ?? 'Sans catégorie' }}</p>
@@ -71,8 +75,9 @@ import {
   IonSearchbar,
   IonSegment,
   IonSegmentButton,
+  IonThumbnail,
 } from '@ionic/vue';
-import { addOutline, alertCircleOutline, pricetagsOutline, searchOutline } from 'ionicons/icons';
+import { addOutline, alertCircleOutline, imageOutline, pricetagsOutline, searchOutline } from 'ionicons/icons';
 import { computed, ref } from 'vue';
 
 import AppHeader from '@/components/AppHeader.vue';
@@ -80,11 +85,13 @@ import EmptyState from '@/components/EmptyState.vue';
 import ListeSquelette from '@/components/ListeSquelette.vue';
 import ProduitForm from '@/components/ProduitForm.vue';
 import { useCategoriesStore } from '@/stores/categories';
+import { useImagesStore } from '@/stores/images';
 import { useProduitsStore } from '@/stores/produits';
 import { formatAr } from '@/utils/format';
 import { normaliser } from '@/utils/texte';
 
 const produits = useProduitsStore();
+const images = useImagesStore();
 const categories = useCategoriesStore();
 
 const recherche = ref('');

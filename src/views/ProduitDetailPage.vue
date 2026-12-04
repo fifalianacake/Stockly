@@ -10,6 +10,7 @@
         <liste-squelette v-else-if="!produits.loaded" />
         <empty-state v-else-if="!produit" :icon="pricetagsOutline" texte="Produit introuvable." />
         <template v-else>
+          <img v-if="images.byId[id]" :src="images.byId[id].data" :alt="produit.nom" class="app-photo__fiche" />
           <h1 class="app-heading">{{ produit.nom }}</h1>
           <ion-list class="app-list">
             <ion-item v-for="ligne in lignes" :key="ligne.libelle">
@@ -21,7 +22,6 @@
           <div class="app-stack">
             <ion-button expand="block" @click="formOuvert = true">Modifier</ion-button>
           </div>
-
         </template>
       </main>
 
@@ -49,12 +49,14 @@ import { mouvementRepo } from '@/repositories/mouvementRepo';
 import { dernierPrixAchat } from '@/services/stockService';
 import { useAuthStore } from '@/stores/auth';
 import { useCategoriesStore } from '@/stores/categories';
+import { useImagesStore } from '@/stores/images';
 import { useMouvementsStore } from '@/stores/mouvements';
 import { useProduitsStore } from '@/stores/produits';
 import { formatAr, formatQte } from '@/utils/format';
 
 const auth = useAuthStore();
 const produits = useProduitsStore();
+const images = useImagesStore();
 const categories = useCategoriesStore();
 const mouvements = useMouvementsStore();
 const toast = useToast();
@@ -106,6 +108,4 @@ const lignes = computed(() => {
     { libelle: 'Catégorie', valeur: categories.byId[p.idCat]?.nom ?? 'Sans catégorie' },
   ];
 });
-
-
 </script>

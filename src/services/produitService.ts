@@ -1,8 +1,11 @@
-import { where } from 'firebase/firestore';
+import { doc, where, writeBatch } from 'firebase/firestore';
 
 import { cleNom } from './categorieService';
 
+import { db } from '@/firebase';
 import type { Categorie, Produit } from '@/models/types';
+import { col } from '@/repositories/baseRepo';
+import { imageRepo } from '@/repositories/imageRepo';
 import { stockLigneRepo } from '@/repositories/inventaireRepo';
 import { mouvementRepo } from '@/repositories/mouvementRepo';
 import { produitRepo } from '@/repositories/produitRepo';
@@ -47,6 +50,28 @@ export function validerProduit(
   return erreurs;
 }
 
+export type ChampsProduit = Pick<Produit, 'nom' | 'idCat' | 'pu' | 'unite' | 'seuilMin'>;
+
+/**
+ * Écrit le produit et son image en un seul lot. Sans `id` : création.
+ * `image` : texte = remplacer, null = supprimer, undefined = ne pas toucher.
+ */
+export function enregistrerProduit(
+  champs: ChampsProduit,
+  image: string | null | undefined,
+  id?: string,
+): Promise<void> {
+  const batch = writeBatch(db);
+  // Identifiant généré sur l'appareil : la création fonctionne hors ligne.
+  const produit = id ? doc(col('produits'), id) : doc(col('produits'));
+  if (id) batch.update(produit, { ...champs });
+  else batch.set(produit, { ...champs, actif: true });
+
+  if (image) batch.set(doc(col('images'), produit.id), { data: image });
+  else if (image === null) batch.delete(doc(col('images'), produit.id));
+  return batch.commit();
+}
+
 export async function aDeLHistorique(idProd: string): Promise<boolean> {
   const [mouvements, inventaires] = await Promise.all([
     mouvementRepo.exists(where('idProd', '==', idProd)),
@@ -61,6 +86,7 @@ export async function supprimerProduit(idProd: string): Promise<ResultatSuppress
     return 'archive';
   }
   await produitRepo.remove(idProd);
+  await imageRepo.remove(idProd);
   return 'supprime';
 }
 

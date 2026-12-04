@@ -10,6 +10,17 @@
   <ion-content>
     <form class="app-page app-page--sous-entete" novalidate @submit.prevent="enregistrer">
       <div class="app-stack">
+        <div class="app-photo">
+          <img v-if="apercu" :src="apercu" alt="Image du produit" class="app-photo__apercu" />
+          <ion-button fill="clear" :disabled="conversion" @click="champFichier?.click()">
+            <ion-spinner v-if="conversion" name="crescent" aria-label="Chargement" />
+            <span v-else>{{ apercu ? 'Changer l’image' : 'Ajouter une image' }}</span>
+          </ion-button>
+          <ion-button v-if="apercu && !conversion" fill="clear" @click="image = null">Retirer</ion-button>
+          <input ref="champFichier" type="file" accept="image/*" hidden @change="choisirImage" />
+        </div>
+        <p v-if="erreurImage" class="app-field-error" role="alert">{{ erreurImage }}</p>
+
         <ion-input v-model="nom" class="app-field" label="Nom" label-placement="stacked" />
         <p v-if="erreurs.nom" class="app-field-error" role="alert">{{ erreurs.nom }}</p>
 
@@ -46,7 +57,7 @@
         <p class="app-help">Quantité minimale à toujours garder.</p>
       </div>
 
-      <ion-button type="submit" expand="block">Enregistrer</ion-button>
+      <ion-button type="submit" expand="block" :disabled="conversion">Enregistrer</ion-button>
     </form>
   </ion-content>
 </template>
@@ -60,20 +71,28 @@ import {
   IonInput,
   IonSelect,
   IonSelectOption,
+  IonSpinner,
   IonTitle,
   IonToolbar,
 } from '@ionic/vue';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import QtyInput from '@/components/QtyInput.vue';
 import { useSaisieCategorie } from '@/composables/useSaisieCategorie';
 import { useToast } from '@/composables/useToast';
 import type { Produit } from '@/models/types';
-import { produitRepo } from '@/repositories/produitRepo';
 import { cleNom } from '@/services/categorieService';
-import { UNITES, validerProduit, type ErreursProduit } from '@/services/produitService';
+import {
+  enregistrerProduit,
+  UNITES,
+  validerProduit,
+  type ChampsProduit,
+  type ErreursProduit,
+} from '@/services/produitService';
 import { useCategoriesStore } from '@/stores/categories';
+import { useImagesStore } from '@/stores/images';
 import { useProduitsStore } from '@/stores/produits';
+import { imageEnBase64, ImageError } from '@/utils/image';
 import { ecrireNombre, lireNombre } from '@/utils/nombre';
 import { estValide } from '@/utils/validation';
 
@@ -92,6 +111,30 @@ const pu = ref(ecrireNombre(props.produit?.pu ?? null));
 const unite = ref<Produit['unite']>(props.produit?.unite ?? 'pièce');
 const seuilMin = ref<number | null>(props.produit?.seuilMin ?? 0);
 const erreurs = ref<ErreursProduit>({});
+
+const images = useImagesStore();
+/** undefined = inchangée, null = retirée, texte = nouvelle image. */
+const image = ref<string | null | undefined>(undefined);
+const apercu = computed(() => (image.value === undefined ? images.byId[props.produit?.id ?? '']?.data : image.value));
+const champFichier = ref<HTMLInputElement>();
+const conversion = ref(false);
+const erreurImage = ref('');
+
+async function choisirImage(e: Event) {
+  const champ = e.target as HTMLInputElement;
+  const fichier = champ.files?.[0];
+  champ.value = ''; // permet de rechoisir le même fichier
+  if (!fichier) return;
+  erreurImage.value = '';
+  conversion.value = true;
+  try {
+    image.value = await imageEnBase64(fichier);
+  } catch (err) {
+    erreurImage.value = err instanceof ImageError ? err.message : 'Impossible de traiter l’image.';
+  } finally {
+    conversion.value = false;
+  }
+}
 
 // L'erreur de catégorie disparaît dès qu'on en choisit une (aussi via « + Nouvelle catégorie »).
 watch(idCat, () => delete erreurs.value.idCat);
@@ -124,15 +167,14 @@ watch([categorieAttendue, () => categories.items], ([attendue, liste]) => {
 });
 
 function enregistrer() {
+  if (conversion.value) return;
   erreurs.value = validate();
   if (!estValide(erreurs.value)) return;
 
-  const champs = saisie() as Pick<Produit, 'nom' | 'idCat' | 'pu' | 'unite' | 'seuilMin'>;
   // Pas d'await : hors ligne, l'écriture n'est confirmée qu'au retour du réseau.
-  const ecriture = props.produit
-    ? produitRepo.update(props.produit.id, champs)
-    : produitRepo.add({ ...champs, actif: true });
-  ecriture.catch(() => toast.erreur('Le produit n’a pas pu être enregistré.'));
+  enregistrerProduit(saisie() as ChampsProduit, image.value, props.produit?.id).catch(() =>
+    toast.erreur('Le produit n’a pas pu être enregistré.'),
+  );
   emit('fermer');
 }
 </script>

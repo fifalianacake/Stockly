@@ -13,6 +13,13 @@ export interface Produit {
   seuilMin: number;
   actif: boolean;
 }
+/** Photo d'un produit, à part pour ne pas alourdir sa fiche. */
+export interface ImageProduit {
+  /** Identifiant du produit. */
+  id: Id;
+  /** 'data:image/jpeg;base64,…' */
+  data: string;
+}
 export interface Mouvement {
   id: Id;
   date: Date;

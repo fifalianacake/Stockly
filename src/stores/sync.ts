@@ -1,5 +1,6 @@
 import { useBudgetStore } from './budget';
 import { useCategoriesStore } from './categories';
+import { useImagesStore } from './images';
 import { useInventairesStore } from './inventaires';
 import { useMouvementsStore } from './mouvements';
 import { useProduitsStore } from './produits';
@@ -10,6 +11,7 @@ import { setFoyerId } from '@/repositories/baseRepo';
 const allStores = () => [
   useCategoriesStore(),
   useProduitsStore(),
+  useImagesStore(),
   useMouvementsStore(),
   useInventairesStore(),
   useStockLignesStore(),
